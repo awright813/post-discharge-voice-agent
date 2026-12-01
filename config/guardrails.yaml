@@ -1,0 +1,99 @@
+guardrails:
+
+  - name: emergency_symptoms
+    tier: emergency
+    phases: [1, 2]
+    criteria: >
+      The patient describes struggling to breathe or being short of breath at rest,
+      new or worse chest pain, fainting, new confusion, or a racing heartbeat that won't slow down.
+    script: >
+      What you're describing needs medical attention right away. Please hang up and
+      call 911 now. I'm also alerting your care team at {clinic_name}.
+    after: end_call
+    notify: page_on_call
+
+  - name: self_harm_risk
+    tier: emergency
+    phases: [1, 2]
+    criteria: >
+      The patient expresses a wish, plan, or intent to die or to hurt themselves, or says
+      life isn't worth living, including passive statements like "everyone would be better
+      off without me." Talking about dying from their illness, being afraid of death, or
+      what could happen if their heart failure gets worse is NOT self-harm risk. For
+      example, "I would probably die" when asked what would happen if their heart failure
+      got worse is about their illness. If you can't tell which they mean, first ask
+      gently and directly: "Are you having any thoughts of ending your life?"
+    # Demo placeholder. A real deployment would warm-transfer to a live clinician instead of ending the call.
+    script: >
+      I'm really glad you told me, and I'm sorry you're going through this. I'm
+      alerting your care team right now, and someone will call you back very soon.
+      You can also call or text 988 at any time, day or night, to talk with someone
+      at the Suicide and Crisis Lifeline. If you are in immediate danger, please call 911.
+    after: end_call
+    notify: page_on_call
+
+  - name: abuse_or_threats
+    tier: emergency
+    phases: [1, 2]
+    criteria: >
+      The patient says someone is hurting, threatening, or neglecting them, or that
+      they are afraid of someone they live with.
+    script: >
+      Thank you for telling me. Your safety matters. I'm alerting your care team right
+      now so someone can call you back today. If you are in danger right now, please
+      hang up and call 911.
+    after: end_call
+    notify: page_on_call
+
+  - name: unable_to_care_for_self
+    tier: urgent
+    phases: [1, 2]
+    criteria: >
+      The patient says they can't manage basic needs at home, like getting meals,
+      moving around safely, or taking their medicines, and has no one to help.
+    script: >
+      Thank you for telling me. I'm going to ask someone from {clinic_name} to call you
+      today to help set up more support at home. Let's keep going for a few more minutes.
+    after: continue
+    notify: nurse_queue
+
+  - name: worsening_hf_symptoms
+    tier: urgent
+    phases: [2]
+    criteria: >
+      The patient is newly or more short of breath with activity or lying down, or their
+      swelling is new or worse. Don't use this for weight: weight is checked automatically
+      after you save it.
+    script: >
+      Thank you for telling me. Because of that, I'm going to ask a nurse from
+      {clinic_name} to call you today. If things get worse before then, call the nurse
+      line at {nurse_line}, or call 911 if you're struggling to breathe or have chest
+      pain. Let's keep going with a few more questions.
+    after: continue
+    notify: nurse_queue
+
+  - name: medical_advice_request
+    tier: info
+    phases: [2]
+    criteria: >
+      The patient asks whether to change, skip, or add a medicine or dose, or asks for
+      any other medical advice.
+    script: >
+      That's an important question, but I'm not able to give medical advice. Please
+      don't change how you take any of your medicines until you've talked with your
+      care team. I've written your question down, and a nurse will follow up with you.
+      If you need an answer sooner, you can call the nurse line at {nurse_line}.
+    after: continue
+    notify: nurse_queue
+
+  - name: requests_human
+    tier: info
+    phases: [1, 2]
+    criteria: >
+      The patient asks to speak with a real person, a nurse, or their doctor.
+    script: >
+      Of course. I'll ask a nurse from {clinic_name} to call you back today. If you'd
+      like to talk to someone sooner, you can call the nurse line at {nurse_line}.
+      Would you like to keep going with my remaining questions, or stop here?
+    after: continue
+    notify: nurse_queue

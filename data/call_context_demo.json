@@ -1,0 +1,75 @@
+{
+  "call": {
+    "program": "hf_post_discharge_48h",
+    "clinic_name": "Riverside Heart Clinic",
+    "nurse_line": "(312) 555-0142",
+    "callback_number": "(312) 555-0100"
+  },
+  "patient": {
+    "id": "demo-001",
+    "first_name": "Lucille",
+    "last_name": "Bluth",
+    "preferred_name": "Lucille",
+    "dob": "1950-12-01",
+    "phone": "(312) 555-0187",
+    "language": "en"
+  },
+  "encounter": {
+    "admit_date": "2026-11-24",
+    "discharge_date": "2026-11-28",
+    "disposition": "home",
+    "reason_plain": "fluid buildup from heart failure"
+  },
+  "baseline": {
+    "discharge_weight_lb": 182.0
+  },
+  "self_care": {
+    "weight_gain_threshold_lb": 4,
+    "sodium_limit_mg": 2000,
+    "fluid_limit_l": 2.0,
+    "warning_signs_plain": [
+      "your weight goes up 4 pounds or more from your discharge weight of 182 pounds",
+      "you are more short of breath, especially when lying down or with light activity",
+      "you have new or worse swelling in your feet, ankles, legs, or belly"
+    ],
+    "who_to_call_plain": "call the Riverside Heart Clinic nurse line at (312) 555-0142. If you have chest pain, struggle to breathe, or faint, call 911"
+  },
+  "medications": [
+    {
+      "name": "furosemide",
+      "plain_name": "water pill",
+      "instructions_plain": "40 mg every morning",
+      "status": "new",
+      "purpose_plain": "removes extra fluid so your heart doesn't have to work as hard"
+    },
+    {
+      "name": "metoprolol succinate",
+      "plain_name": "metoprolol",
+      "instructions_plain": "50 mg once a day, increased from 25 mg",
+      "status": "changed",
+      "purpose_plain": "helps your heart pump better over time"
+    },
+    {
+      "name": "spironolactone",
+      "plain_name": "spironolactone",
+      "instructions_plain": "25 mg once a day",
+      "status": "new",
+      "purpose_plain": "helps remove extra fluid and protects your heart"
+    },
+    {
+      "name": "lisinopril",
+      "plain_name": "lisinopril",
+      "instructions_plain": "10 mg once a day",
+      "status": "continued",
+      "purpose_plain": "lowers blood pressure so your heart can pump more easily"
+    }
+  ],
+  "follow_up": [
+    {
+      "type": "cardiology",
+      "provider": "Dr. Maya Patel",
+      "datetime": "2026-12-03T10:30:00",
+      "location": "Riverside Heart Clinic, 200 Lake Street, Suite 4"
+    }
+  ]
+}

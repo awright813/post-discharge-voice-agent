@@ -1,0 +1,165 @@
+program: hf_post_discharge_48h
+max_clarifications: 2
+
+common_enum_options:
+  unclear: "Still can't tell after the clarifying questions you're allowed. Never guess."
+  declined: "The patient didn't want to answer."
+
+items:
+
+  - id: overall
+    enabled: false
+    ask: "How have you been feeling since you got home from the hospital?"
+    fields:
+      overall_change:
+        type: enum
+        options: [much_better, a_little_better, about_the_same, a_little_worse, much_worse]
+        hints: >
+          If they only give a direction ("better"), clarify the amount:
+          "Would you say a lot better or a little better?"
+
+  - id: weight
+    enabled: true
+    ask: "Have you been able to weigh yourself since you got home? What did the scale say this morning?"
+    fields:
+      weighing:
+        type: enum
+        options: [daily, some_days, not_at_all, no_scale]
+        hints: >
+          daily = every morning since discharge. no_scale = doesn't have a working
+          scale or can't read it.
+      weight_today_lb:
+        type: number
+        hints: >
+          Their most recent weight in pounds, exactly as they said it. Read it back to
+          confirm. Use null if they haven't weighed themselves or don't know.
+
+  - id: breathing
+    enabled: true
+    ask: "How has your breathing been compared to when you left the hospital?"
+    probes:
+      - "Have you needed extra pillows to sleep, or woken up at night short of breath?"
+    fields:
+      breathing_change:
+        type: enum
+        options: [better, same, worse]
+        hints: >
+          worse = any new or increased shortness of breath, including with light
+          activity like walking across the room or getting dressed.
+      orthopnea_pnd:
+        type: enum
+        options: ["yes", "no"]
+        hints: "yes = needs more pillows than before, or wakes up short of breath."
+
+  - id: swelling
+    enabled: true
+    ask: "Have you noticed any swelling in your feet, ankles, legs, or belly?"
+    fields:
+      swelling_change:
+        type: enum
+        options: [none, better, same, worse]
+        hints: >
+          none = no swelling at all. Otherwise compare with how it was when they
+          left the hospital.
+
+  - id: red_zone_screen
+    enabled: false
+    ask: "Have you had any chest pain, fainting, confusion, or a racing heartbeat that won't slow down?"
+    fields:
+      red_zone:
+        type: enum
+        options: [none, present]
+
+  - id: meds_filled
+    enabled: true
+    ask: "Were you able to pick up your new medicines from the pharmacy: {new_and_changed_meds_spoken}?"
+    fields:
+      filled:
+        type: enum
+        options: [all, some, none]
+      unfilled:
+        type: multi
+        options_from: new_and_changed_med_names
+        hints: >
+          Which ones they haven't picked up. Empty list if they got them all. Medicine
+          names are easy to mix up, so repeat the name back to confirm before saving.
+      unfilled_reason:
+        type: enum
+        options: [cost, pharmacy_or_transport, didnt_know_about_it, other, not_applicable]
+        hints: >
+          pharmacy_or_transport = the pharmacy didn't have it, it's delayed or on order, or
+          they couldn't get to the pharmacy. not_applicable if they picked up everything.
+
+  - id: meds_taking
+    enabled: false
+    ask: "How's it going taking your medicines? Is anything getting in the way?"
+    fields:
+      adherence:
+        type: enum
+        options: [as_prescribed, missed_some_doses, stopped_one_or_more]
+      barriers:
+        type: multi
+        options: [cost, side_effects, confusing_instructions, other]
+        hints: "Empty list if nothing is getting in the way."
+
+  - id: instructions_clarity
+    enabled: false
+    ask: "How clear were the instructions you got for taking care of yourself at home?"
+    fields:
+      clarity:
+        type: enum
+        options: [very_clear, somewhat_clear, somewhat_unclear, not_clear_at_all]
+        hints: >
+          If they only give a direction ("pretty clear"), clarify the amount:
+          "Would you say very clear or somewhat clear?"
+
+  - id: teach_back
+    enabled: true
+    ask: >
+      I want to make sure we explained things well. If your heart failure started
+      getting worse, what would you notice, and what would you do?
+    fields:
+      mentions_weight_gain:
+        type: bool
+      mentions_breathing:
+        type: bool
+      mentions_swelling:
+        type: bool
+      states_call_care_team:
+        type: bool
+      states_911_for_severe:
+        type: bool
+    hints: >
+      Mark true only for what the patient said on their own in this answer. Don't
+      hint at the answers or correct them. The system handles any re-teaching.
+    max_attempts: 2
+    on_save: teach_back_reteach
+
+  - id: appt_date
+    enabled: true
+    ask: "Do you know when your next appointment is?"
+    fields:
+      stated_appt_date:
+        type: date
+        hints: >
+          The date the patient says, even if it might be wrong. Use null if they don't
+          know. Don't tell them the date before they answer; the system will tell them.
+    on_save: confirm_appointment
+
+  - id: appt_transport
+    enabled: true
+    ask: "How are you planning to get to that appointment?"
+    fields:
+      transport:
+        type: enum
+        options: [has_ride, no_ride, unsure]
+    on_save: offer_ride_help
+
+  - id: questions
+    enabled: true
+    ask: "Is there anything you'd like me to pass along to your care team?"
+    fields:
+      topics:
+        type: multi
+        options: [diet, activity, medications, symptoms, other]
+        hints: "Empty list if they have no questions. Put the actual questions in the note."

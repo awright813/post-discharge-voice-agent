@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow-up Call Demo</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; color: #222; background: #fff; }
+  button { font-size: 16px; padding: 10px 20px; border-radius: 8px; border: 1px solid #888; background: #f4f4f4; cursor: pointer; }
+  #status { margin: 12px 0; color: #555; }
+  .alert { padding: 8px 12px; border-radius: 6px; margin: 6px 0; }
+  .emergency { background: #fde2e2; border: 1px solid #c33; }
+  .urgent { background: #fff1d6; border: 1px solid #d90; }
+  .info { background: #e8f0ff; border: 1px solid #58f; }
+  #transcript p { margin: 6px 0; }
+  .who { font-weight: 600; }
+  .system { color: #888; font-size: 13px; }
+  pre { background: #f5f5f5; padding: 12px; border-radius: 6px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+  <h2>Post-discharge follow-up call (demo)</h2>
+  <button id="callButton">Start call</button>
+  <div id="status">Not connected</div>
+  <div id="alerts"></div>
+  <h3>Transcript</h3>
+  <div id="transcript"></div>
+  <div id="reportBox" hidden>
+    <h3>Call report</h3>
+    <pre id="report"></pre>
+  </div>
+  <audio id="agentAudio" autoplay></audio>
+
+<script>
+let pc = null, mic = null, callId = null, poller = null, started = false;
+const button = document.getElementById("callButton");
+button.onclick = () => (pc ? hangUp() : startCall());
+
+async function startCall() {
+  button.disabled = true;
+  setStatus("Connecting...");
+  pc = new RTCPeerConnection();
+  pc.ontrack = (e) => (document.getElementById("agentAudio").srcObject = e.streams[0]);
+  mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+  pc.addTrack(mic.getTracks()[0]);
+  pc.createDataChannel("oai-events");  // the server handles events; the browser only carries audio
+  pc.onconnectionstatechange = () => {
+    if (pc && pc.connectionState === "connected" && !started) {
+      started = true;
+      fetch(`/api/calls/${callId}/start`, { method: "POST" });
+    }
+  };
+  await pc.setLocalDescription(await pc.createOffer());
+  const r = await fetch("/api/calls", { method: "POST", body: pc.localDescription.sdp });
+  if (!r.ok) { setStatus("Error starting call: " + (await r.text())); closeConnection(); button.disabled = false; return; }
+  const answer = await r.json();
+  callId = answer.call_id;
+  await pc.setRemoteDescription({ type: "answer", sdp: answer.sdp });
+  button.textContent = "Hang up";
+  button.disabled = false;
+  poller = setInterval(refresh, 1000);
+}
+
+async function hangUp() {
+  await fetch(`/api/calls/${callId}/hangup`, { method: "POST" });
+  closeConnection();
+  refresh();
+}
+
+function closeConnection() {
+  if (pc) pc.close();
+  if (mic) mic.getTracks().forEach((t) => t.stop());
+  pc = null; mic = null;
+  button.textContent = "Start call";
+}
+
+async function refresh() {
+  const state = await (await fetch(`/api/calls/${callId}`)).json();
+  setStatus(state.status);
+
+  const alerts = document.getElementById("alerts");
+  alerts.replaceChildren(...state.alerts.map((a) => {
+    const div = document.createElement("div");
+    div.className = `alert ${a.tier}`;
+    div.textContent = `ALERT (${a.tier}) ${a.name}: ` + a.quotes.map((q) => `"${q.quote}"`).join(" / ");
+    return div;
+  }));
+
+  const transcript = document.getElementById("transcript");
+  transcript.replaceChildren(...state.transcript.map((line) => {
+    const p = document.createElement("p");
+    if (line.role === "system") { p.className = "system"; p.textContent = `[system] ${line.text}`; return p; }
+    const who = document.createElement("span");
+    who.className = "who";
+    who.textContent = line.role === "agent" ? "Agent: " : "Patient: ";
+    p.append(who, line.text);
+    return p;
+  }));
+
+  if (state.ended) {
+    clearInterval(poller);
+    closeConnection();
+    if (state.report) {
+      document.getElementById("report").textContent = state.report;
+      document.getElementById("reportBox").hidden = false;
+    }
+  }
+}
+
+function setStatus(text) { document.getElementById("status").textContent = text; }
+</script>
+</body>
+</html>

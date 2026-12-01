@@ -1,0 +1,62 @@
+scripts:
+
+  # ---------- phase 1 ----------
+
+  opening:
+    when: The agent's first words when the call connects.
+    text: >
+      Hi, this is an AI assistant calling on behalf of {clinic_name}. This call is
+      recorded. May I please speak with {patient_first_name} {patient_last_name}?
+
+  ask_identity:
+    when: Once the person says they are the patient.
+    text: >
+      Thank you. To protect your privacy, could you please tell me your date of birth?
+
+  identity_retry:
+    when: verify_identity failed on the first attempt.
+    text: >
+      I'm sorry, I wasn't able to confirm that. Could you please tell me your date of
+      birth one more time?
+
+  identity_failed:
+    when: verify_identity failed on the second attempt. The call ends.
+    text: >
+      I'm sorry, I wasn't able to confirm your identity, so I can't continue this call.
+      If you have any questions, please call {clinic_name} at {callback_number}. Goodbye.
+
+  patient_not_available:
+    when: Someone else answered, or the patient can't talk right now. The call ends.
+    text: >
+      No problem. This is {clinic_name} calling for {patient_first_name}. Please ask
+      them to call us back at {callback_number}. Thank you, goodbye.
+
+  stop_before_verification:
+    when: The patient doesn't want to do the call, before identity is verified. The call ends.
+    text: >
+      No problem. If you'd like to talk with us later, please call {clinic_name} at
+      {callback_number}. Goodbye.
+
+  # ---------- phase 2 ----------
+
+  identity_verified:
+    when: verify_identity succeeded. Leads straight into the first survey question.
+    text: >
+      Thank you, {patient_preferred_name}. I'm calling to check in on how you've been
+      doing since you left the hospital. I have a few quick questions, and it should take
+      about five minutes.
+
+  stop_during_survey:
+    when: The patient wants to stop partway through the survey. The call ends.
+    text: >
+      Of course, we can stop here. Thank you for your time, {patient_preferred_name}.
+      Your care team will review what you've shared. If you have questions or start to
+      feel worse, call the nurse line at {nurse_line}, or call 911 in an emergency. Goodbye.
+
+  survey_completed:
+    when: All survey questions are answered. The call ends.
+    text: >
+      That's everything I needed. Thank you, {patient_preferred_name}. Your care team
+      will review your answers. If you have questions or start to feel worse before your
+      appointment, call the nurse line at {nurse_line}, or call 911 in an emergency.
+      Take care, goodbye.

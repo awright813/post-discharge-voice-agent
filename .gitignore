@@ -1,0 +1,9 @@
+.venv/
+.env
+calls/
+__pycache__/
+.DS_Store
+
+# Markdown notes stay local; the prompt templates are part of the app
+*.md
+!prompts/*.md
